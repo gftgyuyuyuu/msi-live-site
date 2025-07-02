@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2025 MSI 文字直播</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #0e0e0e;
+      color: #f0f0f0;
+      margin: 0;
+      padding: 0;
+    }
+    header {
+      background-color: #111;
+      padding: 16px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+      border-bottom: 2px solid #444;
+    }
+    .match-list {
+      padding: 16px;
+    }
+    .match {
+      background-color: #1a1a1a;
+      margin-bottom: 12px;
+      padding: 12px;
+      border-left: 4px solid #4caf50;
+      cursor: pointer;
+    }
+    .match:hover {
+      background-color: #2a2a2a;
+    }
+    .event-log {
+      padding: 16px;
+      border-top: 2px solid #333;
+      max-height: 500px;
+      overflow-y: auto;
+    }
+    .event {
+      margin-bottom: 10px;
+      background-color: #1e1e1e;
+      padding: 10px;
+      border-left: 3px solid #2196f3;
+    }
+    footer {
+      text-align: center;
+      padding: 12px;
+      color: #555;
+      background-color: #111;
+      border-top: 1px solid #333;
+    }
+  </style>
+</head>
+<body>
+  <header>2025 MSI 文字直播平台</header>
+
+  <div class="match-list" id="match-list">加载中...</div>
+
+  <div class="event-log" id="event-log">
+    <strong>点击比赛以查看直播内容</strong>
+  </div>
+
+  <footer>OpenAI ChatGPT 示例 | 数据来自 Riot Esports API</footer>
+
+  <script>
+    const matchList = document.getElementById("match-list");
+    const eventLog = document.getElementById("event-log");
+
+    async function fetchMatches() {
+      const res = await fetch("https://esports-api.lolesports.com/persisted/gw", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-api-key": "EsportsAPI-Production"
+        },
+        body: JSON.stringify({
+          operationName: "getSchedule",
+          variables: { leagueId: "98767991299243165" },
+          extensions: {
+            persistedQuery: {
+              version: 1,
+              sha256Hash: "c7993b4a389c46c2e23c3d2e4038d2362f6b05b2924c634759c77e0847ebd27c"
+            }
+          }
+        })
+      });
+      const data = await res.json();
+      const events = data.data.schedule.events.slice(0, 5); // 取前5场比赛
+      matchList.innerHTML = "";
+
+      events.forEach(ev => {
+        const el = document.createElement("div");
+        el.className = "match";
+        el.innerHTML = `${ev.match.teams[0].name} vs ${ev.match.teams[1].name} <br/> 时间：${new Date(ev.startTime).toLocaleString()}`;
+        el.addEventListener("click", () => showLiveMatch(ev.match.teams));
+        matchList.appendChild(el);
+      });
+    }
+
+    function showLiveMatch(teams) {
+      eventLog.innerHTML = "";
+      const fakeEvents = [
+        [`12:20`, `${teams[0].name} 拿下第一条小龙`],
+        [`14:55`, `${teams[1].name} 中路越塔击杀`],
+        [`17:32`, `${teams[0].name} 成功击杀峡谷先锋`],
+        [`21:18`, `${teams[1].name} 拿到大龙，局势逆转！`]
+      ];
+      fakeEvents.forEach(([time, text]) => {
+        const div = document.createElement("div");
+        div.className = "event";
+        div.innerHTML = `[${time}] ${text}`;
+        eventLog.appendChild(div);
+      });
+    }
+
+    fetchMatches();
+  </script>
+</body>
+</html>
